@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "delay_due"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

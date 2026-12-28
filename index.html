@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delay Due: what your airline owes you</title>
+<meta name="description" content="Work out the cash an airline owes you for a late or cancelled flight under EU, UK and Israeli rules, and get a claim letter. Free, with nothing to sign up for.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top" aria-label="Delay Due home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32h24v3H8zM5 22l4-1 5 4 8-2L13 9l4-1 13 12 6-2c4-1 5 3 1 4L13 29z"/></svg>Delay Due</a>
+  <nav><a href="#check">Check a flight</a><a href="#assistant">Ask</a><a href="#agents">For other sites</a></nav>
+</header>
+<main id="top">
+  <section class="lead">
+    <h1>Late flight? See what the airline owes you.</h1>
+    <p>Three sets of rules, one answer, and a letter to send. You keep all of it, because no claims company takes a cut.</p>
+  </section>
+
+  <section id="check" aria-labelledby="check-heading">
+    <h2 id="check-heading">Your flight</h2>
+    <form id="trip-form" novalidate>
+      <datalist id="airports"></datalist>
+      <label class="wide">First airport on your booking<input id="from" list="airports" autocomplete="off" placeholder="City or code" maxlength="60"></label>
+      <label class="wide">Final destination<input id="to" list="airports" autocomplete="off" placeholder="City or code" maxlength="60"></label>
+      <label>Home of the airline that flew you<select id="airline"><option value="eu">EU, Iceland, Norway, Switzerland</option><option value="uk">United Kingdom</option><option value="other">Anywhere else</option></select></label>
+      <label>Flight date<input id="date" type="date"></label>
+      <label>What happened<select id="event"><option value="delay">It was late</option><option value="cancelled">It was cancelled</option><option value="denied">I was refused boarding</option></select></label>
+      <label>Reason the airline gave<select id="reason"></select></label>
+      <label id="row-noticeDays">Days of notice you got<input id="noticeDays" type="number" min="0" max="365" inputmode="numeric"></label>
+      <label id="row-departureDelayHours">Hours late leaving<input id="departureDelayHours" type="number" min="0" max="240" step="any" inputmode="decimal"></label>
+      <label id="row-arrivalDelayHours"><span id="label-arrivalDelayHours">Hours late on arrival</span><input id="arrivalDelayHours" type="number" min="0" max="240" step="any" inputmode="decimal"></label>
+      <label id="row-newDepartureEarlierHours">Hours earlier the new flight left<input id="newDepartureEarlierHours" type="number" min="0" max="240" step="any" inputmode="decimal"></label>
+      <p id="form-error" role="alert"></p>
+      <button type="submit">Check what I'm owed</button>
+    </form>
+  </section>
+
+  <section id="result" aria-labelledby="result-heading" hidden>
+    <h2 id="result-heading" tabindex="-1">What you're owed</h2>
+    <p id="route"></p>
+    <div id="board"></div>
+    <ul id="notes"></ul>
+    <div id="letter-box" hidden>
+      <h3 id="letter-heading" tabindex="-1">Claim letter</h3>
+      <p>Add your details here. They stay in this page and are never given to the assistant.</p>
+      <div class="person">
+        <label>Your name<input id="name" autocomplete="name" maxlength="80"></label>
+        <label>Flight number<input id="flight" autocomplete="off" maxlength="10"></label>
+        <label>Booking reference<input id="booking" autocomplete="off" maxlength="12"></label>
+        <label>Passengers<input id="passengers" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+      </div>
+      <pre id="letter"></pre>
+      <button type="button" id="copy">Copy letter</button>
+    </div>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Or just say what happened</h2>
+    <p>The assistant asks for what's missing, fills in the form and prepares your letter. The amounts come from this site's rules, not from the AI model.</p>
+    <p class="assistant-note">Your messages and the trip on this page go to the AI provider you choose in the settings below. Don't type your booking reference in the chat.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The form above still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+
+  <section id="agents" aria-labelledby="agents-heading">
+    <h2 id="agents-heading">Your travel site can ask this one</h2>
+    <p>Travel agents, booking sites and airlines' own assistants get asked "am I owed anything?" and mostly guess. Delay Due is an open agent network, so any agentic site can call it and get an amount with its legal source.</p>
+    <p>Network address: <code id="network-url">delay_due.network.json</code></p>
+    <p>Other sites share only the trip: airports, date, delay and reason. They can't see this page or anyone's personal details.</p>
+  </section>
+</main>
+<footer>
+  <p>This is information, not legal advice. Rules checked on December 28, 2026. The airline can refuse if it proves the cause was outside its control.</p>
+  <p>Airport data from <a href="https://ourairports.com/data/">OurAirports</a>, public domain.</p>
+</footer>
+</body>
+</html>

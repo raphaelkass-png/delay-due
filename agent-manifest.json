@@ -1,0 +1,82 @@
+{
+  "brand": "Delay Due Assistant",
+  "networks": [
+    {
+      "name": "delay_due",
+      "front_man": "delay_due_assistant",
+      "hocon": "./delay_due.network.json",
+      "description": "Tell me about your flight and I'll work out what the airline owes you.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "consumer-rights"
+      ],
+      "sample_queries": [
+        "My flight from Tel Aviv to Paris on December 1, 2026 left 9 hours late and arrived 9 hours late. It was an EU airline.",
+        "Air France cancelled my Paris to New York flight on December 10, 2026, 3 days before. There was no other flight offered.",
+        "If I'm 2 hours late into London from Rome, do I get anything?",
+        "Write the claim letter for the flight on the page.",
+        "Can you send the claim to the airline for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "delay_due",
+    "front_man": "delay_due_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#141414"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "delay_due",
+        "front_man": "delay_due_assistant",
+        "aliases": [
+          "delay_due",
+          "delay_due_assistant"
+        ],
+        "url": "delay_due"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_page_state",
+      "find_airport",
+      "check_flight_rights",
+      "show_trip",
+      "show_claim_letter"
+    ]
+  }
+}

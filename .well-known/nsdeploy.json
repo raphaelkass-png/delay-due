@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "delay_due",
+      "front_man": "delay_due_assistant",
+      "aliases": [
+        "delay_due",
+        "delay_due_assistant"
+      ],
+      "url": "delay_due"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
