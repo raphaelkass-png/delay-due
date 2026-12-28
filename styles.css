@@ -128,3 +128,5 @@ body > dialog button { margin-right: 8px; }
 
 #connect { margin: 0 0 16px; background: var(--yellow); color: var(--ink); }
 #connect:hover { background: #e6b500; }
+/* iPhones zoom in on any field with text smaller than 16px, which pushes the chat off screen. */
+#agent-app :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }

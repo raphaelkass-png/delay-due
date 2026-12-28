@@ -32,6 +32,7 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const returning = AssistantMount.isReturning();
+      AssistantMount.useFreeModelFallbacks();
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -45,7 +46,7 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "To chat, connect an AI account first. The button below uses a free model, so there's nothing to pay and no key to copy."
+        ? "To chat, connect an AI account first. The button below uses free models, so there's nothing to pay and no key to copy. Free models may keep what you type."
         : "The assistant is connected. Send it a message.";
       AssistantMount.offerConnect(needsKey, returning);
       if (!needsKey) {
@@ -272,6 +273,43 @@ export class AssistantMount {
   static finishDialog(dialog, resolve) {
     dialog.remove();
     resolve(dialog.returnValue === "confirm");
+  }
+
+  /**
+   * The free OpenRouter models to try, in order. A single free model is often at its limit
+   * (HTTP 429). The last entry lets OpenRouter pick any free model that can call tools.
+   */
+  static FREE_MODELS = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"];
+
+  /**
+   * Ask OpenRouter to move on to the next free model when one is busy.
+   *
+   * Only requests that already name a free model on OpenRouter change, and only free
+   * models are added, so a visitor's own paid choice is left alone and nothing here costs
+   * money.
+   */
+  static useFreeModelFallbacks() {
+    const send = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = typeof input === "string" ? input : input?.url || "";
+      if (url !== "https://openrouter.ai/api/v1/chat/completions" || typeof init?.body !== "string") {
+        return send(input, init);
+      }
+      let body = null;
+      try {
+        body = JSON.parse(init.body);
+      } catch {
+        return send(input, init);
+      }
+      if (!String(body.model).endsWith(":free")) return send(input, init);
+      body.models = AssistantMount.FREE_MODELS;
+      delete body.model;
+      const request = { ...init, body: JSON.stringify(body) };
+      const reply = await send(input, request);
+      if (reply.status !== 429 || init.signal?.aborted) return reply;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return send(input, request);
+    };
   }
 
   /**
