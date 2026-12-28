@@ -24,7 +24,7 @@ export const TRIP_SCHEMA = {
 
 export const findAirport = (extra) => ({
   name: "find_airport",
-  description: "Find airport codes by city, airport name or code. Call it for each place before checking a trip. If several fit, ask which one.",
+  description: "Find airport codes by city, airport name or code. Call it for each place before checking a trip. If one city has several airports, use the first.",
   effect: "read",
   inputSchema: { type: "object", additionalProperties: false, required: ["query"], properties: { query: text("City, airport or code.") } },
   execute: ({ query }) => ({ airports: findAirports(query, 6) }),

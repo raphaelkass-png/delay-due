@@ -276,13 +276,17 @@ export class AssistantMount {
   }
 
   /**
-   * The free OpenRouter models to try, in order. A single free model is often at its limit
-   * (HTTP 429). The last entry lets OpenRouter pick any free model that can call tools.
+   * The free OpenRouter models to try, best first, all of which can call tools. OpenRouter
+   * moves down a group by itself. The page moves to the next group. One free model is often
+   * at its provider's limit (HTTP 429), so the groups mix providers.
    */
-  static FREE_MODELS = ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"];
+  static FREE_MODELS = [
+    ["z-ai/glm-5.3:free", "nvidia/nemotron-3.5-super-vl:free", "recursive/flint-v1.1:free"],
+    ["google/gemma-4-31b-it:free", "prime-intellect/intellect-4:free", "openrouter/free"],
+  ];
 
   /**
-   * Ask OpenRouter to move on to the next free model when one is busy.
+   * Answer from the first free model that isn't busy.
    *
    * Only requests that already name a free model on OpenRouter change, and only free
    * models are added, so a visitor's own paid choice is left alone and nothing here costs
@@ -302,14 +306,40 @@ export class AssistantMount {
         return send(input, init);
       }
       if (!String(body.model).endsWith(":free")) return send(input, init);
-      body.models = AssistantMount.FREE_MODELS;
       delete body.model;
-      const request = { ...init, body: JSON.stringify(body) };
-      const reply = await send(input, request);
-      if (reply.status !== 429 || init.signal?.aborted) return reply;
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      return send(input, request);
+      let reply = null;
+      for (const [turn, models] of AssistantMount.FREE_MODELS.entries()) {
+        reply = await send(input, { ...init, body: JSON.stringify({ ...body, models }) });
+        // A bad key or an empty account fails the same way on every model.
+        if (reply.ok || [401, 402].includes(reply.status) || init.signal?.aborted) return reply;
+        if (turn < AssistantMount.FREE_MODELS.length - 1) await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      return AssistantMount.explainBusy(reply);
     };
+  }
+
+  /**
+   * Add which limit was hit to OpenRouter's error, which on its own says only "Provider
+   * returned error".
+   *
+   * :param reply: The failed response.
+   * :return: The same failure with a clearer message.
+   */
+  static async explainBusy(reply) {
+    const text = await reply.text().catch(() => "");
+    let error = {};
+    try {
+      error = JSON.parse(text).error || {};
+    } catch {
+      error = { message: text.slice(0, 200) };
+    }
+    const source = String(error.metadata?.limit_source || "");
+    const cause = `${source} ${error.message}`;
+    let message = "All the free models are busy at their providers right now";
+    if (/per.?day/i.test(cause)) message = "You have used today's free messages on OpenRouter, and they come back at midnight UTC";
+    else if (/per.?min/i.test(cause)) message = "You have sent OpenRouter's free models too many messages this minute";
+    else if (reply.status !== 429) message = String(error.message || "No reason given");
+    return new Response(JSON.stringify({ error: { message } }), { status: reply.status, headers: { "Content-Type": "application/json" } });
   }
 
   /**
