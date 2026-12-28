@@ -341,8 +341,8 @@ export class AssistantMount {
       const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
       await OpenRouterConnect.connect("Delay Due", (text) => { status.textContent = text; });
     });
-    if (returning) {
-      if (needsKey) {
+    if (returning || location.hash === "#assistant") {
+      if (returning && needsKey) {
         status.textContent = "The sign-in didn't finish. Press the button to try again, and stay in the same browser tab.";
       }
       document.querySelector("#assistant").scrollIntoView();
