@@ -31,6 +31,7 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
+      const returning = AssistantMount.isReturning();
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
@@ -44,8 +45,9 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+        ? "To chat, connect an AI account first. The button below uses a free model, so there's nothing to pay and no key to copy."
+        : "The assistant is connected. Send it a message.";
+      AssistantMount.offerConnect(needsKey, returning);
       if (!needsKey) {
         AssistantMount.greet();
       }
@@ -270,6 +272,43 @@ export class AssistantMount {
   static finishDialog(dialog, resolve) {
     dialog.remove();
     resolve(dialog.returnValue === "confirm");
+  }
+
+  /**
+   * Whether this page load is the way back from an OpenRouter sign-in. Read before boot,
+   * which clears it.
+   *
+   * :return: True on the way back.
+   */
+  static isReturning() {
+    try {
+      return sessionStorage.getItem("nsweb-openrouter-pending") !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Show a connect button above the chat while there is no key, and bring a visitor who
+   * comes back from signing in to the chat instead of the top of the page.
+   *
+   * :param needsKey: Whether the chat still needs a key.
+   * :param returning: The result of isReturning().
+   */
+  static offerConnect(needsKey, returning) {
+    const button = document.querySelector("#connect");
+    const status = document.querySelector("#assistant-status");
+    button.hidden = !needsKey;
+    button.addEventListener("click", async () => {
+      const { OpenRouterConnect } = await import("./runtime/openrouter-connect.js");
+      await OpenRouterConnect.connect("Delay Due", (text) => { status.textContent = text; });
+    });
+    if (returning) {
+      if (needsKey) {
+        status.textContent = "The sign-in didn't finish. Press the button to try again, and stay in the same browser tab.";
+      }
+      document.querySelector("#assistant").scrollIntoView();
+    }
   }
 
   /**

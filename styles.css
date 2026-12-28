@@ -125,3 +125,6 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+#connect { margin: 0 0 16px; background: var(--yellow); color: var(--ink); }
+#connect:hover { background: #e6b500; }
