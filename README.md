@@ -6,6 +6,10 @@ Delay Due works out the cash an airline owes you for a delayed flight, a cancell
 - **In the assistant:** describe the flight in your own words. The agent asks for what's missing, fills in the page and prepares the letter.
 - **From other sites:** any agentic site can call `delay_due`. The bridge shares two read-only actions, `find_airport` and `check_flight_rights`, with every origin.
 
+## For developers
+
+The same calculator is a paid JSON API with a free plan: [flight compensation API, with a worked example](https://raphaelkass-png.github.io/delay-due/api/). By the same maker: an [EU public tenders API](https://raphaelkass-png.github.io/delay-due/api/eu-tenders.html).
+
 ## Design
 
 - The AI model never sets an amount. `js/rules.js` does, and each answer carries its legal source.

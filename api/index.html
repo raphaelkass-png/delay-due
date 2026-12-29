@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight delay compensation API: EU261, UK261 and Israel</title>
+<meta name="description" content="Send a trip, get what the passenger is owed under EU261, UK261 and Israeli law, with the reason, time limit and a claim letter. JSON API with a free plan.">
+<link rel="canonical" href="https://raphaelkass-png.github.io/delay-due/api/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css?v=4">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32h24v3H8zM5 22l4-1 5 4 8-2L13 9l4-1 13 12 6-2c4-1 5 3 1 4L13 29z"/></svg>Delay Due</a>
+  <nav><a href="./">Flight API</a><a href="eu-tenders.html">Tenders API</a></nav>
+</header>
+<main>
+  <section class="lead">
+    <h1>Flight delay compensation API</h1>
+    <p>Send a trip and what went wrong. Get the amount owed under EU261, UK261 and Israeli law, with the reason and the source.</p>
+    <a class="cta" href="https://rapidapi.com/raphaelkasspng/api/flight-delay-compensation">Try it free on RapidAPI</a>
+  </section>
+  <section>
+    <h2>A flight from London to Paris, 4 hours late</h2>
+    <h3>Request</h3>
+    <pre class="code"><code style="all:unset">curl "https://flight-delay-compensation.p.rapidapi.com/v1/compensation?from=LHR&amp;to=CDG&amp;airline=uk&amp;date=2026-12-01&amp;event=delay&amp;arrivalDelayHours=4" \
+  -H "x-rapidapi-host: flight-delay-compensation.p.rapidapi.com" \
+  -H "x-rapidapi-key: YOUR_KEY"</code></pre>
+    <h3>Answer</h3>
+    <pre class="code"><code style="all:unset">{
+  "trip": {
+    "from": "LHR",
+    "fromCity": "London",
+    "to": "CDG",
+    "toCity": "Paris",
+    "km": 348,
+    "date": "2026-12-01",
+    "event": "delay",
+    "reason": "The airline gave no reason"
+  },
+  "results": [
+    {
+      "regime": "uk",
+      "title": "UK rules",
+      "because": "You left from the UK.",
+      "amount": 220,
+      "currency": "GBP",
+      "amountText": "£220",
+      "why": "You arrived 4 hours late on a 348 km trip.",
+      "airlineDefence": {
+        "risk": "open",
+        "text": "Ask the airline for the reason in writing. It has to prove any exception."
+      },
+      "claimBy": "You can go to court for up to 6 years, or 5 in Scotland. If the airline hasn't settled it after 8 weeks, take it to the airline's dispute service or the CAA.",
+      "source": {
+        "name": "UK261, Civil Aviation Authority guide",
+        "url": "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/delays-and-cancellations/delays/"
+      }
+    }
+  ],
+  "notes": [
+    "Food, a hotel if you had to stay overnight, and a refund or new flight are separate rights. They can apply even when no cash is owed."
+  ]
+}</code></pre>
+  </section>
+  <section>
+    <h2>Trips under two laws</h2>
+    <p>A flight from Paris to Tel Aviv that leaves and arrives 9 hours late falls under both EU and Israeli rules. The answer has one result for each: €400 under EU rules, and ₪2,450 under Israeli law. A note says the passenger can't be paid twice.</p>
+    <h2>What it handles</h2>
+    <ul>
+      <li>Delays, cancellations and refused boarding.</li>
+      <li>Distance bands, measured between airports by great circle.</li>
+      <li>Reduced amounts when the airline offered a close replacement flight.</li>
+      <li>How strong the airline's defence is likely to be for the reason it gave, such as weather or a technical fault.</li>
+      <li>The amended EU rules, Regulation (EU) 2026/2202, for flights from October 23, 2027.</li>
+    </ul>
+    <p>It doesn't look up live flight status, so you supply the delay. It doesn't cover flights inside Israel.</p>
+  </section>
+  <section>
+    <h2>Claim letter</h2>
+    <p><code>POST /v1/letter</code> takes the same trip and returns a letter. Anything you leave out stays as a blank.</p>
+    <pre class="letter">Subject: Compensation claim, flight AF1033 on December 1, 2026
+
+Dear customer relations team,
+
+My flight AF1033 from Athens (ATH) to Paris (CDG) on December 1, 2026 was delayed. My booking reference is [booking reference].
+
+I am claiming €400 per passenger under Regulation (EC) No 261/2004, a total of €800 for 2 passengers. I arrived 5 hours late on a 2,108 km trip.
+
+Please pay by bank transfer. If you believe an exception applies, please tell me the exact cause and send evidence that you took all reasonable measures to avoid it.
+
+Regards,
+[your name]</pre>
+    <h2>Airport search</h2>
+    <p><code>GET /v1/airports?q=paris</code> finds airports by city, name or IATA code.</p>
+  </section>
+  <section>
+    <h2>Price</h2>
+    <div class="scroll"><table><tr><th>Plan</th><th>Per month</th><th>Requests</th></tr><tr><td>Basic</td><td>Free</td><td>50</td></tr><tr><td>Pro</td><td>$9.99</td><td>2,000</td></tr><tr><td>Ultra</td><td>$29.99</td><td>20,000</td></tr></table></div>
+    <p>Each plan stops at its limit, so there are no extra charges for requests. RapidAPI adds its own fee for very large downloads and may ask for a card, even on the free plan.</p>
+    <a class="cta" href="https://rapidapi.com/raphaelkasspng/api/flight-delay-compensation/pricing">See the plans</a>
+  </section>
+</main>
+<footer>
+  <p>This is information, not legal advice. Rules checked on December 28, 2026. Checking your own flight? <a href="../">Use the free page</a>.</p>
+  <p>The code and this page were written with Claude, an AI model by Anthropic.</p>
+</footer>
+</body>
+</html>

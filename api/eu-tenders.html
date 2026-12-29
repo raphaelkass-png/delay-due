@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU public tenders API: search TED notices as JSON</title>
+<meta name="description" content="Search open EU tenders and contract awards from TED by country, CPV code and keyword. One flat JSON shape per notice, with a free plan.">
+<link rel="canonical" href="https://raphaelkass-png.github.io/delay-due/api/eu-tenders.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css?v=4">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32h24v3H8zM5 22l4-1 5 4 8-2L13 9l4-1 13 12 6-2c4-1 5 3 1 4L13 29z"/></svg>Delay Due</a>
+  <nav><a href="./">Flight API</a><a href="eu-tenders.html">Tenders API</a></nav>
+</header>
+<main>
+  <section class="lead">
+    <h1>EU public tenders API</h1>
+    <p>Search the EU's official contract notices by country, CPV code and keyword, without learning TED's query language.</p>
+    <a class="cta" href="https://rapidapi.com/raphaelkasspng/api/eu-public-tenders">Try it free on RapidAPI</a>
+  </section>
+  <section>
+    <h2>Open IT services tenders in Italy</h2>
+    <h3>Request</h3>
+    <pre class="code"><code style="all:unset">curl "https://eu-public-tenders.p.rapidapi.com/v1/notices?status=open&amp;country=IT&amp;cpv=72&amp;days=7" \
+  -H "x-rapidapi-host: eu-public-tenders.p.rapidapi.com" \
+  -H "x-rapidapi-key: YOUR_KEY"</code></pre>
+    <h3>One notice from the answer</h3>
+    <pre class="code"><code style="all:unset">{
+  "id": "907319-2026",
+  "status": "open",
+  "title": "Italy – Software programming and consultancy services – PROCEDURA APERTA AI SENSI DELL’ART. 71 DEL D.LGS N. 36/2023 PER L’AFFIDAMENTO IN SERVIZIO DI UNA PIATTAFORMA SOFTWARE DI DIGITAL TWIN PER LA GESTIONE EVOLUTA DEI SERVIZI DI BUILDING",
+  "buyer": "Cassa Depositi e Prestiti S.p.A.",
+  "country": "IT",
+  "description": "PROCEDURA APERTA AI SENSI DELL’ART. 71 DEL D.LGS N. 36/2023 PER L’AFFIDAMENTO IN SERVIZIO DI UNA PIATTAFORMA SOFTWARE DI DIGITAL TWIN PER LA GESTIONE EVOLUTA DEI SERVIZI DI BUILDING",
+  "published": "2026-12-29",
+  "deadline": "2027-01-15",
+  "value": 942600,
+  "currency": "EUR",
+  "cpvCodes": [
+    "72200000",
+    "72210000"
+  ],
+  "category": "services",
+  "url": "https://ted.europa.eu/en/notice/-/detail/907319-2026"
+}</code></pre>
+    <p>The answer also has the total number of matches, and up to 25 notices per page.</p>
+  </section>
+  <section>
+    <h2>Filters</h2>
+    <div class="scroll"><table>
+      <tr><th>Name</th><th>What it does</th></tr>
+      <tr><td><code>status</code></td><td><code>open</code>, <code>awarded</code> or <code>planned</code></td></tr>
+      <tr><td><code>country</code></td><td>The buyer's country, such as <code>DE,FR</code></td></tr>
+      <tr><td><code>cpv</code></td><td>CPV codes or their first digits. <code>72</code> is IT services, <code>45</code> is construction</td></tr>
+      <tr><td><code>keyword</code></td><td>A word or exact phrase</td></tr>
+      <tr><td><code>days</code></td><td>Published in the last 1 to 365 days</td></tr>
+    </table></div>
+    <p><code>GET /v1/notices/907319-2026</code> returns one notice by its TED number.</p>
+    <h2>Good to know</h2>
+    <ul>
+      <li>Keywords match the words the buyer wrote, usually in the buyer's own language. To search across countries, use CPV codes.</li>
+      <li>Some fields are empty, because buyers don't always fill them in.</li>
+      <li>Data is read live from TED. When TED is busy, an answer can take several seconds.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Price</h2>
+    <div class="scroll"><table><tr><th>Plan</th><th>Per month</th><th>Requests</th></tr><tr><td>Basic</td><td>Free</td><td>50</td></tr><tr><td>Pro</td><td>$9.99</td><td>2,000</td></tr><tr><td>Ultra</td><td>$29.99</td><td>20,000</td></tr></table></div>
+    <p>Each plan stops at its limit, so there are no extra charges for requests. RapidAPI adds its own fee for very large downloads and may ask for a card, even on the free plan.</p>
+    <a class="cta" href="https://rapidapi.com/raphaelkasspng/api/eu-public-tenders/pricing">See the plans</a>
+  </section>
+</main>
+<footer>
+  <p>Notices come from <a href="https://ted.europa.eu/">TED, Tenders Electronic Daily</a>. This service is independent and isn't run by the EU.</p>
+  <p>The code and this page were written with Claude, an AI model by Anthropic.</p>
+</footer>
+</body>
+</html>
